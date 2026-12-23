@@ -19,6 +19,7 @@ export async function onRequestPost({ request, env }) {
       const t = await r.text();
       return json(409, { error: t.includes("one_per_phone_day") ? "لديك حجز في هذا اليوم مسبقًا." : "عذرًا، هذا الوقت حُجز للتو." });
     }
-    return json(500, { error: "تعذر حفظ الحجز" });
-  } catch (err) { return json(500, { error: "تعذر حفظ الحجز" }); }
+        console.error("supabase status", r.status, await r.text());
+    return json(500, { error: `تعذر حفظ الحجز (رمز ${r.status})` });
+  } catch (err) { console.error(String(err)); return json(500, { error: "تعذر حفظ الحجز (الإعدادات ناقصة أو غير صحيحة)" }); }
 }
