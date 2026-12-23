@@ -9,9 +9,11 @@ const SUPABASE_SECRET_KEY = "";  // المفتاح السري (Secret key)
 export const json = (s, o) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
 export function sb(env, path, init = {}) {
-  const url = env.SUPABASE_URL || SUPABASE_URL, key = env.SUPABASE_SECRET_KEY || SUPABASE_SECRET_KEY;
+  const url = String(env.SUPABASE_URL || SUPABASE_URL || "").trim(), key = String(env.SUPABASE_SECRET_KEY || SUPABASE_SECRET_KEY || "").trim();
   if (!url || !key) throw new Error("missing env");
-  return fetch(url.replace(/\/$/, "") + "/rest/v1/" + path, { ...init, headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", ...(init.headers || {}) } });
+  const headers = { apikey: key, "Content-Type": "application/json", ...(init.headers || {}) };
+  if (!key.startsWith("sb_")) headers.Authorization = "Bearer " + key; // المفاتيح القديمة (JWT) فقط
+  return fetch(url.replace(/\/$/, "") + "/rest/v1/" + path, { ...init, headers });
 }
 
 export function nowSY() {
